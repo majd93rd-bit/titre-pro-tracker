@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>خطة Titre Pro — Développeur Web</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161d;
+    --surface2: #1a1e28;
+    --border: #252a38;
+    --accent: #4f8ef7;
+    --accent2: #7c3aed;
+    --green: #22c55e;
+    --orange: #f59e0b;
+    --red: #ef4444;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'IBM Plex Sans Arabic', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 0 0 80px 0;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.3px;
+  }
+
+  .subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .global-stats {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 90px;
+  }
+
+  .stat-pill .val {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-pill .lbl {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .progress-bar-wrap {
+    margin-top: 14px;
+    background: var(--surface2);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  .progress-label {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 5px;
+    text-align: left;
+    direction: ltr;
+  }
+
+  /* PHASE */
+  .phase {
+    margin: 20px 16px 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .phase-header {
+    background: var(--surface);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .phase-header:hover { background: var(--surface2); }
+
+  .phase-info { display: flex; align-items: center; gap: 12px; }
+
+  .phase-num {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .phase-title { font-size: 15px; font-weight: 600; }
+  .phase-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .phase-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .phase-hours {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .phase-pct {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    min-width: 38px;
+    text-align: left;
+  }
+
+  .chevron {
+    color: var(--muted);
+    font-size: 12px;
+    transition: transform 0.2s;
+  }
+
+  .phase.collapsed .chevron { transform: rotate(-90deg); }
+  .phase.collapsed .phase-body { display: none; }
+
+  /* TASK */
+  .phase-body { background: var(--bg); }
+
+  .task {
+    border-bottom: 1px solid var(--border);
+    padding: 14px 18px;
+    transition: background 0.15s;
+  }
+
+  .task:last-child { border-bottom: none; }
+  .task.done { opacity: 0.6; }
+  .task.done .task-name { text-decoration: line-through; color: var(--muted); }
+
+  .task-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .task-left { flex: 1; }
+
+  .task-name {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .task-desc {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  .task-hours-display {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  .est-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 7px;
+    color: var(--muted);
+  }
+
+  .real-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    border-radius: 4px;
+    padding: 2px 7px;
+    border: 1px solid;
+  }
+
+  .real-badge.under { color: var(--green); border-color: var(--green); background: rgba(34,197,94,0.08); }
+  .real-badge.over { color: var(--orange); border-color: var(--orange); background: rgba(245,158,11,0.08); }
+  .real-badge.neutral { color: var(--accent); border-color: var(--accent); background: rgba(79,142,247,0.08); }
+
+  .task-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-end;
+    flex-shrink: 0;
+  }
+
+  .btn-done {
+    background: rgba(34,197,94,0.15);
+    border: 1px solid var(--green);
+    color: var(--green);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-family: var(--sans);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s;
+  }
+
+  .btn-done:hover { background: rgba(34,197,94,0.25); }
+  .btn-done:disabled { opacity: 0.4; cursor: default; }
+
+  .task.done .btn-done {
+    background: rgba(34,197,94,0.08);
+    color: var(--green);
+  }
+
+  /* LOG HOURS */
+  .log-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    align-items: center;
+  }
+
+  .log-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 6px 10px;
+    width: 80px;
+    text-align: center;
+    direction: ltr;
+  }
+
+  .log-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .btn-log {
+    background: var(--accent);
+    border: none;
+    border-radius: 6px;
+    color: white;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+
+  .btn-log:hover { opacity: 0.85; }
+
+  /* SESSIONS LOG */
+  .sessions-log {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .session-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 6px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .session-del {
+    cursor: pointer;
+    color: var(--red);
+    font-size: 11px;
+    line-height: 1;
+  }
+
+  .session-del:hover { color: white; }
+
+  /* COMPARISON MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    max-width: 360px;
+    width: 100%;
+  }
+
+  .modal h3 { font-size: 16px; margin-bottom: 4px; }
+  .modal .modal-sub { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+
+  .comparison-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+
+  .comparison-row .label { font-size: 13px; color: var(--muted); }
+
+  .comparison-row .value {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .comparison-row .value.green { color: var(--green); }
+  .comparison-row .value.orange { color: var(--orange); }
+  .comparison-row .value.blue { color: var(--accent); }
+
+  .verdict {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 16px 0;
+    border: 1px solid var(--border);
+  }
+
+  .modal-close {
+    width: 100%;
+    background: var(--accent);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  /* EMPTY STATE */
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* FOOTER NOTE */
+  .footer-note {
+    margin: 24px 16px 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .footer-note strong { color: var(--text); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="title">خطة Titre Pro — Développeur Web</div>
+      <div class="subtitle">مسار 12 شهراً · هدف: اجتياز الامتحان الرسمي</div>
+    </div>
+  </div>
+  <div class="global-stats">
+    <div class="stat-pill">
+      <span class="val" id="total-real">0</span>
+      <span class="lbl">ساعات فعلية</span>
+    </div>
+    <div class="stat-pill">
+      <span class="val" id="total-est">850</span>
+      <span class="lbl">ساعات مقدّرة</span>
+    </div>
+    <div class="stat-pill">
+      <span class="val" id="tasks-done">0</span>
+      <span class="lbl">مهام منجزة</span>
+    </div>
+    <div class="stat-pill">
+      <span class="val" id="tasks-total">0</span>
+      <span class="lbl">إجمالي المهام</span>
+    </div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="global-bar" style="width:0%"></div>
+  </div>
+  <div class="progress-label" id="global-pct">0% من الخطة مكتملة</div>
+</div>
+
+<div id="phases-container"></div>
+
+<div class="footer-note">
+  <strong>كيف تستخدم هذا؟</strong><br>
+  كل يوم تتعلم → اكتب عدد الساعات في حقل المهمة → اضغط "سجّل". عندما تنهي المهمة كاملاً → اضغط "انتهت" وستظهر لك مقارنة بين وقتك الفعلي والمقدّر. البيانات محفوظة في المتصفح.
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" style="display:none">
+  <div class="modal">
+    <h3 id="modal-title">مهمة مكتملة ✓</h3>
+    <div class="modal-sub" id="modal-task-name"></div>
+    <div class="comparison-row">
+      <span class="label">الوقت المقدّر</span>
+      <span class="value blue" id="modal-est"></span>
+    </div>
+    <div class="comparison-row">
+      <span class="label">وقتك الفعلي</span>
+      <span class="value" id="modal-real"></span>
+    </div>
+    <div class="comparison-row">
+      <span class="label">الفرق</span>
+      <span class="value" id="modal-diff"></span>
+    </div>
+    <div class="verdict" id="modal-verdict"></div>
+    <button class="modal-close" onclick="closeModal()">حسناً</button>
+  </div>
+</div>
+
+<script>
+const PLAN = [
+  {
+    id: 'p1',
+    num: 1,
+    title: 'Front-end — الأساسيات',
+    sub: 'الأشهر 1–3 · ~240 ساعة',
+    estTotal: 240,
+    tasks: [
+      { id: 't1_1', name: 'HTML5 — البنية والعناصر', desc: 'هيكل الصفحة، الوسوم، الروابط، الجداول، النماذج (forms)', est: 30 },
+      { id: 't1_2', name: 'CSS3 — التنسيق الأساسي', desc: 'Selectors، Box model، Colors، Typography، Units', est: 35 },
+      { id: 't1_3', name: 'CSS — Flexbox & Grid', desc: 'تخطيط الصفحات، تمرينات تطبيقية، responsive design', est: 30 },
+      { id: 't1_4', name: 'مشروع تطبيقي — صفحة شخصية', desc: 'بناء صفحة Portfolio كاملة بـ HTML/CSS فقط', est: 25 },
+      { id: 't1_5', name: 'JavaScript — المتغيرات والأنواع', desc: 'let/const/var، strings، numbers، booleans، typeof', est: 20 },
+      { id: 't1_6', name: 'JavaScript — التحكم في التدفق', desc: 'if/else، switch، for، while، forEach', est: 20 },
+      { id: 't1_7', name: 'JavaScript — Functions & Arrays', desc: 'Arrow functions، array methods: map/filter/reduce', est: 30 },
+      { id: 't1_8', name: 'JavaScript — DOM Manipulation', desc: 'querySelector، events، innerHTML، classList، createElement', est: 30 },
+      { id: 't1_9', name: 'مشروع تطبيقي — To-Do List', desc: 'تطبيق مهام كامل بـ HTML/CSS/JS مع localStorage', est: 20 },
+    ]
+  },
+  {
+    id: 'p2',
+    num: 2,
+    title: 'Front-end — المتقدم',
+    sub: 'الأشهر 3–5 · ~180 ساعة',
+    estTotal: 180,
+    tasks: [
+      { id: 't2_1', name: 'JavaScript — Objects & Classes', desc: 'OOP أساسيات، constructors، prototype، this', est: 30 },
+      { id: 't2_2', name: 'JavaScript — Async: Promises & Fetch', desc: 'Callback، Promise، async/await، fetch API', est: 35 },
+      { id: 't2_3', name: 'Git & GitHub — التحكم في الإصدارات', desc: 'init، add، commit، push، pull، branches، merge', est: 20 },
+      { id: 't2_4', name: 'Responsive Design & Mobile First', desc: 'Media queries، breakpoints، تصميم للموبايل', est: 20 },
+      { id: 't2_5', name: 'مشروع تطبيقي — تطبيق طقس', desc: 'استدعاء API خارجي وعرض البيانات ديناميكياً', est: 25 },
+      { id: 't2_6', name: 'مقدمة React.js', desc: 'Components، JSX، Props، State، useEffect', est: 35 },
+      { id: 't2_7', name: 'مشروع React — متجر صغير', desc: 'مشروع كامل بـ React مع إدارة state', est: 15 },
+    ]
+  },
+  {
+    id: 'p3',
+    num: 3,
+    title: 'Back-end — Node.js & Python',
+    sub: 'الأشهر 5–8 · ~200 ساعة',
+    estTotal: 200,
+    tasks: [
+      { id: 't3_1', name: 'Node.js — الأساسيات', desc: 'Runtime، modules، npm، fs، path، http', est: 25 },
+      { id: 't3_2', name: 'Express.js — بناء API', desc: 'Routes، Middleware، Request/Response، REST API', est: 35 },
+      { id: 't3_3', name: 'قواعد البيانات — SQL أساسيات', desc: 'SELECT، INSERT، UPDATE، DELETE، JOIN، MySQL/PostgreSQL', est: 30 },
+      { id: 't3_4', name: 'قواعد البيانات — MongoDB (NoSQL)', desc: 'Documents، Collections، CRUD، Mongoose', est: 25 },
+      { id: 't3_5', name: 'Authentication — JWT & Sessions', desc: 'تسجيل دخول، bcrypt، JWT tokens، protected routes', est: 30 },
+      { id: 't3_6', name: 'Python للـ Back-end', desc: 'Flask أو Django أساسيات، routes، templates', est: 30 },
+      { id: 't3_7', name: 'مشروع تطبيقي — API كاملة', desc: 'بناء REST API مع قاعدة بيانات وAuthentication', est: 25 },
+    ]
+  },
+  {
+    id: 'p4',
+    num: 4,
+    title: 'مشروع احترافي + تحضير الامتحان',
+    sub: 'الأشهر 8–11 · ~180 ساعة',
+    estTotal: 180,
+    tasks: [
+      { id: 't4_1', name: 'تخطيط المشروع الشخصي', desc: 'اختيار الفكرة، Cahier des charges، wireframes', est: 15 },
+      { id: 't4_2', name: 'بناء المشروع — Front-end', desc: 'واجهة كاملة responsive مع React أو Vanilla JS', est: 40 },
+      { id: 't4_3', name: 'بناء المشروع — Back-end', desc: 'API + قاعدة بيانات + Authentication', est: 40 },
+      { id: 't4_4', name: 'Déploiement — نشر المشروع', desc: 'Vercel / Netlify للـ Front + Railway/Render للـ Back', est: 15 },
+      { id: 't4_5', name: 'الفرنسية التقنية', desc: 'مصطلحات البرمجة، كيف تشرح مشروعك بالفرنسية', est: 30 },
+      { id: 't4_6', name: 'تحضير العرض أمام اللجنة', desc: 'Soutenance: تقديم المشروع، الدفاع عنه، أسئلة شائعة', est: 25 },
+      { id: 't4_7', name: 'مراجعة Blocs de compétences', desc: 'مراجعة كل نقاط الامتحان الرسمية للـ TP', est: 15 },
+    ]
+  },
+  {
+    id: 'p5',
+    num: 5,
+    title: 'مراجعة نهائية',
+    sub: 'الشهر 12 · ~50 ساعة',
+    estTotal: 50,
+    tasks: [
+      { id: 't5_1', name: 'مراجعة Front-end شاملة', desc: 'HTML/CSS/JS/React — حل تمرينات + تصحيح مشاريع قديمة', est: 15 },
+      { id: 't5_2', name: 'مراجعة Back-end شاملة', desc: 'API، قواعد البيانات، Authentication', est: 15 },
+      { id: 't5_3', name: 'تدريب على الامتحان', desc: 'حل امتحانات سابقة، محاكاة الـ Soutenance', est: 20 },
+    ]
+  }
+];
+
+// STATE
+let state = JSON.parse(localStorage.getItem('tp_tracker_v2') || '{}');
+
+function save() {
+  localStorage.setItem('tp_tracker_v2', JSON.stringify(state));
+}
+
+function getTask(taskId) {
+  if (!state[taskId]) state[taskId] = { sessions: [], done: false };
+  return state[taskId];
+}
+
+function totalReal(taskId) {
+  return getTask(taskId).sessions.reduce((a,b) => a + b.h, 0);
+}
+
+// RENDER
+function render() {
+  const container = document.getElementById('phases-container');
+  container.innerHTML = '';
+
+  let globalEst = 0, globalReal = 0, doneCount = 0, totalCount = 0;
+
+  PLAN.forEach(phase => {
+    const phaseEl = document.createElement('div');
+    phaseEl.className = 'phase' + (state['phase_' + phase.id + '_collapsed'] ? ' collapsed' : '');
+
+    let phaseReal = 0;
+    let phaseDone = 0;
+
+    phase.tasks.forEach(t => {
+      phaseReal += totalReal(t.id);
+      if (getTask(t.id).done) phaseDone++;
+      totalCount++;
+      if (getTask(t.id).done) doneCount++;
+    });
+
+    globalEst += phase.estTotal;
+    globalReal += phaseReal;
+
+    const phasePct = phase.estTotal > 0 ? Math.min(100, Math.round(phaseReal / phase.estTotal * 100)) : 0;
+
+    phaseEl.innerHTML = `
+      <div class="phase-header" onclick="togglePhase('${phase.id}')">
+        <div class="phase-info">
+          <div class="phase-num">${phase.num}</div>
+          <div>
+            <div class="phase-title">${phase.title}</div>
+            <div class="phase-sub">${phase.sub} · ${phaseDone}/${phase.tasks.length} مهام</div>
+          </div>
+        </div>
+        <div class="phase-meta">
+          <span class="phase-hours">${phaseReal}h / ${phase.estTotal}h</span>
+          <span class="phase-pct">${phasePct}%</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="phase-body" id="body_${phase.id}">
+        ${phase.tasks.map(t => renderTask(t)).join('')}
+      </div>
+    `;
+
+    container.appendChild(phaseEl);
+  });
+
+  // Global stats
+  document.getElementById('total-real').textContent = globalReal;
+  document.getElementById('total-est').textContent = globalEst;
+  document.getElementById('tasks-done').textContent = doneCount;
+  document.getElementById('tasks-total').textContent = totalCount;
+
+  const globalPct = globalEst > 0 ? Math.min(100, Math.round(globalReal / globalEst * 100)) : 0;
+  document.getElementById('global-bar').style.width = globalPct + '%';
+  document.getElementById('global-pct').textContent = globalPct + '% من الخطة الكاملة مكتملة';
+}
+
+function renderTask(task) {
+  const td = getTask(task.id);
+  const real = totalReal(task.id);
+  const isDone = td.done;
+
+  let badgeClass = 'neutral';
+  let badgeText = real + 'h مسجّلة';
+  if (isDone && real > 0) {
+    if (real < task.est) { badgeClass = 'under'; badgeText = real + 'h (أسرع بـ ' + (task.est - real) + 'h)'; }
+    else if (real > task.est) { badgeClass = 'over'; badgeText = real + 'h (أبطأ بـ ' + (real - task.est) + 'h)'; }
+    else { badgeClass = 'neutral'; badgeText = real + 'h (مطابق)'; }
+  }
+
+  const sessionsHTML = td.sessions.map((s, i) => `
+    <span class="session-tag">
+      ${s.h}h · ${s.date}
+      ${!isDone ? `<span class="session-del" onclick="delSession('${task.id}', ${i})">×</span>` : ''}
+    </span>
+  `).join('');
+
+  return `
+    <div class="task ${isDone ? 'done' : ''}" id="task_${task.id}">
+      <div class="task-top">
+        <div class="task-left">
+          <div class="task-name">${task.name}</div>
+          <div class="task-desc">${task.desc}</div>
+          <div class="task-hours-display">
+            <span class="est-badge">مقدّر: ${task.est}h</span>
+            ${real > 0 ? `<span class="real-badge ${isDone ? badgeClass : 'neutral'}">${isDone ? badgeText : real + 'h مسجّلة'}</span>` : ''}
+          </div>
+          ${td.sessions.length > 0 ? `<div class="sessions-log">${sessionsHTML}</div>` : ''}
+        </div>
+        <div class="task-actions">
+          <button class="btn-done" onclick="markDone('${task.id}', ${task.est})" ${isDone ? 'disabled' : ''}>
+            ${isDone ? '✓ منجزة' : 'انتهت'}
+          </button>
+        </div>
+      </div>
+      ${!isDone ? `
+      <div class="log-row">
+        <input class="log-input" type="number" id="inp_${task.id}" min="0.5" max="12" step="0.5" placeholder="ساعات">
+        <button class="btn-log" onclick="logHours('${task.id}')">+ سجّل</button>
+      </div>` : ''}
+    </div>
+  `;
+}
+
+function togglePhase(phaseId) {
+  const key = 'phase_' + phaseId + '_collapsed';
+  state[key] = !state[key];
+  save();
+  render();
+}
+
+function logHours(taskId) {
+  const inp = document.getElementById('inp_' + taskId);
+  const h = parseFloat(inp.value);
+  if (!h || h <= 0) { inp.focus(); inp.style.borderColor = 'var(--red)'; setTimeout(() => inp.style.borderColor = '', 1000); return; }
+  const td = getTask(taskId);
+  const date = new Date().toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit'});
+  td.sessions.push({ h, date });
+  save();
+  render();
+}
+
+function delSession(taskId, idx) {
+  const td = getTask(taskId);
+  td.sessions.splice(idx, 1);
+  save();
+  render();
+}
+
+function markDone(taskId, est) {
+  const td = getTask(taskId);
+  const real = totalReal(taskId);
+  const task = PLAN.flatMap(p => p.tasks).find(t => t.id === taskId);
+
+  td.done = true;
+  save();
+
+  // Show modal
+  document.getElementById('modal-task-name').textContent = task.name;
+  document.getElementById('modal-est').textContent = est + ' ساعة';
+
+  const realEl = document.getElementById('modal-real');
+  realEl.textContent = real + ' ساعة';
+
+  const diff = real - est;
+  const diffEl = document.getElementById('modal-diff');
+  const verdictEl = document.getElementById('modal-verdict');
+
+  if (real === 0) {
+    realEl.className = 'value blue';
+    diffEl.textContent = '—';
+    diffEl.className = 'value blue';
+    verdictEl.textContent = 'لم تسجّل ساعات لهذه المهمة. في المرة القادمة سجّل وقتك لتحصل على تحليل دقيق.';
+  } else if (diff < 0) {
+    realEl.className = 'value green';
+    diffEl.textContent = '−' + Math.abs(diff) + ' ساعة';
+    diffEl.className = 'value green';
+    verdictEl.textContent = `أنجزت المهمة أسرع من التقدير بـ ${Math.abs(diff)} ساعة. هذا مؤشر جيد على كفاءتك في هذا الموضوع.`;
+  } else if (diff > 0) {
+    realEl.className = 'value orange';
+    diffEl.textContent = '+' + diff + ' ساعة';
+    diffEl.className = 'value orange';
+    verdictEl.textContent = `احتجت ${diff} ساعة إضافية. هذا طبيعي — يعني الموضوع يحتاج منك تركيزاً أكبر، وهذه معلومة مفيدة لتعديل توقعاتك.`;
+  } else {
+    realEl.className = 'value blue';
+    diffEl.textContent = '0 ساعة';
+    diffEl.className = 'value blue';
+    verdictEl.textContent = 'تقدير مثالي! أنجزت المهمة بالضبط في الوقت المقدّر.';
+  }
+
+  document.getElementById('modal').style.display = 'flex';
+  render();
+}
+
+function closeModal() {
+  document.getElementById('modal').style.display = 'none';
+}
+
+render();
+</script>
+</body>
+</html>
